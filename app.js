@@ -4251,3 +4251,44 @@ function undoDelete(id) {
     showToast('Bookmark restored!', 'success');
   }
 }
+
+
+// File Import functionality
+const fileImportInput = document.getElementById('file-import');
+if (fileImportInput) {
+  fileImportInput.addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      let sentences = [];
+      if (file.name.endsWith('.json')) {
+        const data = JSON.parse(text);
+        sentences = Array.isArray(data) ? data : [JSON.stringify(data, null, 2)];
+      } else if (file.name.endsWith('.csv')) {
+        sentences = text.split('\n').map(line => line.split(',')[0].trim()).filter(Boolean);
+      } else {
+        sentences = text.split('\n').filter(Boolean);
+      }
+      const combinedText = sentences.join('\n\n');
+      const textInput = document.getElementById('text-input');
+      if (textInput) {
+        textInput.value = combinedText;
+        const countSpan = document.getElementById('char-count');
+        if (countSpan) countSpan.textContent = combinedText.length;
+      }
+      // Try to find showToast function or use alert
+      if (typeof showToast === 'function') {
+        showToast(`Imported ${sentences.length} sentences from ${file.name}!`, 'success');
+      } else {
+        alert(`Imported ${sentences.length} sentences from ${file.name}!`);
+      }
+    } catch (error) {
+      if (typeof showToast === 'function') {
+        showToast('Failed to import file: ' + error.message, 'error');
+      } else {
+        alert('Failed to import file: ' + error.message);
+      }
+    }
+  });
+}
